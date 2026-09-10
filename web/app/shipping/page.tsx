@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { buildMetadata } from '@/lib/seo';
 import { LegalPage, LegalSection, MailLink } from '@/components/legal/legal-page';
+import { DIGITAL_ONLY_NOTE, isPurchasable } from '@/lib/pricing';
 
 export const metadata = buildMetadata({
   title: 'Shipping Policy',
@@ -18,6 +19,17 @@ export const metadata = buildMetadata({
 export default function ShippingPage() {
   return (
     <LegalPage title="Shipping Policy" lastUpdated="August 22, 2026">
+      {/* Physical fulfilment is suspended. The policy below is kept intact for when printed
+          products return, but it must not read as a promise the customer can rely on today. */}
+      {!isPurchasable('print') ? (
+        <p className="rounded-xl border border-rose/40 bg-rose/5 p-4 text-sm leading-relaxed">
+          <strong className="text-obsidian">Digital downloads only right now.</strong>{' '}
+          CelebrateBanner is not accepting orders for printed or physical products at this time,
+          so nothing on this page is currently available to order. {DIGITAL_ONLY_NOTE} Every
+          product is delivered as a high-resolution digital file for $9.99. The shipping terms
+          below apply only to printed orders, which are paused.
+        </p>
+      ) : null}
       <p className="rounded-xl border border-gold/30 bg-gold/5 p-4 text-sm leading-relaxed">
         <strong className="text-obsidian">The short version:</strong> Most vinyl banners ship within
         1–3 business days of order, with delivery 3–7 business days after that. Banner stands and trade

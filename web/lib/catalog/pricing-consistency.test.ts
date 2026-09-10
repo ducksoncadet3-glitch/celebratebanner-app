@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { PRICING } from '@/lib/pricing';
+import { PHYSICAL_FULFILLMENT_PUBLIC, PRICING } from '@/lib/pricing';
 import { getAllProducts, priceLabelFor } from './products';
 import { productOffer } from './structured-data';
 
@@ -67,13 +67,24 @@ describe('pricing consistency (storefront ↔ checkout ↔ backend)', () => {
 });
 
 describe('delivery-aware price-label wording', () => {
-  it('both → shows print AND digital', () => {
-    expect(priceLabelFor('both')).toBe('Print from $79.99 · Digital $9.99');
-  });
+  // The guarantee is unchanged: a displayed price must be a price checkout will charge.
+  // Which prices those ARE depends on the sales mode, so the expectations follow the gate.
+  if (PHYSICAL_FULFILLMENT_PUBLIC) {
+    it('both → shows print AND digital', () => {
+      expect(priceLabelFor('both')).toBe('Print from $79.99 · Digital $9.99');
+    });
 
-  it('printed-only → flat $79.99 with no "From" range', () => {
-    expect(priceLabelFor('printed')).toBe('$79.99');
-  });
+    it('printed-only → flat $79.99 with no "From" range', () => {
+      expect(priceLabelFor('printed')).toBe('$79.99');
+    });
+  } else {
+    it('digital-only mode → every delivery type shows $9.99 and nothing else', () => {
+      for (const d of ['both', 'printed', 'digital'] as const) {
+        expect(priceLabelFor(d)).toBe('$9.99');
+        expect(priceLabelFor(d)).not.toContain('79.99');
+      }
+    });
+  }
 
   it('digital-only → $9.99', () => {
     expect(priceLabelFor('digital')).toBe('$9.99');
@@ -82,7 +93,11 @@ describe('delivery-aware price-label wording', () => {
   it('every product label matches its delivery type and shows chargeable amounts', () => {
     for (const p of products) {
       expect(p.priceLabel, p.slug).toBe(priceLabelFor(p.deliveryType));
-      if (p.deliveryType === 'both') {
+      if (!PHYSICAL_FULFILLMENT_PUBLIC) {
+        // No public surface may show a price the customer cannot pay.
+        expect(p.priceLabel, p.slug).toBe('$9.99');
+        expect(p.priceLabel, p.slug).not.toContain('79.99');
+      } else if (p.deliveryType === 'both') {
         expect(p.priceLabel).toContain('$79.99');
         expect(p.priceLabel).toContain('$9.99');
       } else {
@@ -94,20 +109,32 @@ describe('delivery-aware price-label wording', () => {
 });
 
 describe('structured-data (JSON-LD) offers are chargeable', () => {
-  it('both → AggregateOffer spanning $9.99–$79.99', () => {
-    const both = products.find((p) => p.deliveryType === 'both')!;
-    const o = productOffer(both);
-    expect(o['@type']).toBe('AggregateOffer');
-    expect(o.lowPrice).toBe('9.99');
-    expect(o.highPrice).toBe('79.99');
-  });
+  if (PHYSICAL_FULFILLMENT_PUBLIC) {
+    it('both → AggregateOffer spanning $9.99–$79.99', () => {
+      const both = products.find((p) => p.deliveryType === 'both')!;
+      const o = productOffer(both);
+      expect(o['@type']).toBe('AggregateOffer');
+      expect(o.lowPrice).toBe('9.99');
+      expect(o.highPrice).toBe('79.99');
+    });
 
-  it('single-delivery → Offer at the chargeable price', () => {
-    for (const p of products) {
-      if (p.deliveryType === 'both') continue;
-      const o = productOffer(p);
-      expect(o['@type']).toBe('Offer');
-      expect(o.price, p.slug).toBe(p.deliveryType === 'digital' ? '9.99' : '79.99');
-    }
-  });
+    it('single-delivery → Offer at the chargeable price', () => {
+      for (const p of products) {
+        if (p.deliveryType === 'both') continue;
+        const o = productOffer(p);
+        expect(o['@type']).toBe('Offer');
+        expect(o.price, p.slug).toBe(p.deliveryType === 'digital' ? '9.99' : '79.99');
+      }
+    });
+  } else {
+    it('digital-only mode → every product is a plain $9.99 Offer', () => {
+      // A search result promising $79.99 would land on a page that cannot sell it.
+      for (const p of products) {
+        const o = productOffer(p);
+        expect(o['@type'], p.slug).toBe('Offer');
+        expect(o.price, p.slug).toBe('9.99');
+        expect(JSON.stringify(o), p.slug).not.toContain('79.99');
+      }
+    });
+  }
 });

@@ -16,6 +16,8 @@
  * Dependency-free on purpose: the pre-deploy suite runs `node --test` with no npm install.
  */
 
+const { isSellableProductId } = require('./sales-mode');
+
 const READY_MADE = {
   'the-beauty-of-the-world': {
     productMode: 'ready-made',
@@ -63,7 +65,10 @@ function isReadyMade(templateId) {
 /** Product ids a ready-made product can currently be sold as. */
 function purchasableProductIds(product) {
   const ids = ['digital'];
-  if (product && product.printFulfillmentCertified) ids.push('print');
+  // Two independent gates must BOTH open before ready-made print is sellable: this product's
+  // own print fulfilment must be certified, and the store must be selling physical goods at
+  // all (config/sales-mode.js). Either one shut means digital only.
+  if (product && product.printFulfillmentCertified && isSellableProductId('print')) ids.push('print');
   return ids;
 }
 

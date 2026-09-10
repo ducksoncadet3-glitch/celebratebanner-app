@@ -1,32 +1,51 @@
 import { PricingCards } from '@/components/pricing-cards';
 import { Container } from '@/components/ui/container';
 import { buildMetadata } from '@/lib/seo';
+import { DIGITAL_ONLY_NOTE, isPurchasable } from '@/lib/pricing';
 
 export const metadata = buildMetadata({
-  title: 'Pricing — Digital and Printed',
+  title: 'Pricing — Digital Download $9.99',
   description:
-    'Digital banner $9.99, printed 24×36" banner $79.99. Pay once. No subscriptions.',
+    'Digital banner $9.99. High-resolution file, instant download. Pay once. No subscriptions.',
   path: '/pricing',
 });
 
-const FAQ = [
+/**
+ * Digital-only mode: every answer here describes what a customer can actually buy today.
+ * The printed-product questions are kept, gated, so they return with print rather than
+ * being rewritten from scratch (see lib/pricing.ts PHYSICAL_FULFILLMENT_PUBLIC).
+ */
+const DIGITAL_FAQ = [
   {
     q: 'Do I pay anything before I see my banner?',
-    a: 'No. You can design, upload photos, and preview your banner for free. Payment happens only when you choose to download or order the printed banner.',
+    a: 'No. You can design, upload photos, and preview your banner for free. Payment happens only when you choose to download.',
   },
   {
-    q: 'What file formats do I get with the digital banner?',
-    a: 'A print-ready PDF and a high-resolution JPG, both at 300 DPI with 0.125" bleed and a 0.25" safe margin. Send either to any local print shop.',
+    q: 'What do I get with the digital banner?',
+    a: 'A high-resolution file at 300 DPI with 0.125" bleed and a 0.25" safe margin. Send it to any local print shop, or share it digitally.',
   },
+  {
+    q: 'Do you ship a physical product?',
+    a: 'Not right now. CelebrateBanner is digital-download only at the moment — no physical product will be shipped.',
+  },
+  {
+    q: 'Can I get a refund?',
+    a: 'Digital downloads are non-refundable once delivered. If something is wrong with your file, contact us and we&rsquo;ll make it right.',
+  },
+];
+
+const PRINT_FAQ = [
   {
     q: 'How long does the printed banner take?',
     a: 'We print and ship within 1–2 business days, and the carrier typically delivers in another 2–3 business days. Most US customers receive their banner within 5 business days of ordering.',
   },
   {
-    q: 'Can I get a refund?',
-    a: 'Digital downloads are non-refundable once delivered. For printed banners, contact us within 7 days of delivery and we&rsquo;ll make it right.',
+    q: 'Can I get a refund on a printed banner?',
+    a: 'For printed banners, contact us within 7 days of delivery and we&rsquo;ll make it right.',
   },
 ];
+
+const FAQ = isPurchasable('print') ? [...DIGITAL_FAQ, ...PRINT_FAQ] : DIGITAL_FAQ;
 
 export default function PricingPage() {
   return (
@@ -44,6 +63,11 @@ export default function PricingPage() {
               No subscriptions, no watermarks, no nonsense. Just pick the format that fits and
               we&apos;ll deliver it in minutes.
             </p>
+            {!isPurchasable('print') ? (
+              <p className="mt-3 text-sm text-ivory/60">
+                Digital Download — $9.99. High-resolution digital file. {DIGITAL_ONLY_NOTE}
+              </p>
+            ) : null}
           </div>
         </Container>
       </section>

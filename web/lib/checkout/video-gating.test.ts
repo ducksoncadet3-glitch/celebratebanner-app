@@ -53,17 +53,18 @@ describe('video is not sellable while the gate is closed', () => {
   });
 
   it('video is not in the purchasable set', () => {
-    expect(PURCHASABLE_PRODUCTS).toEqual(['digital', 'print']);
+    // print left the set when digital-only sales mode was enabled (PHYSICAL_FULFILLMENT_PUBLIC).
+    // Video's own gate is independent and still closed.
+    expect(PURCHASABLE_PRODUCTS).toEqual(['digital']);
     expect(isPurchasable('video')).toBe(false);
     expect(isPurchasable('digital')).toBe(true);
-    expect(isPurchasable('print')).toBe(true);
   });
 
   it('a hand-crafted ?video=1 URL cannot attach the SKU', () => {
-    const params = parseOrderParams({ product: 'print', video: '1', project: 'proj_x' });
+    const params = parseOrderParams({ product: 'digital', video: '1', project: 'proj_x' });
     expect(params).not.toBeNull();
     expect(params!.addVideo).toBe(false);
-    expect(orderProductIds(params!)).toEqual(['print']);
+    expect(orderProductIds(params!)).toEqual(['digital']);
   });
 
   it('even a forced addVideo flag cannot reach the order', () => {

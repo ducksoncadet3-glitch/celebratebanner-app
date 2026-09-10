@@ -67,6 +67,10 @@ export function parseOrderParams(
 ): OrderParams | null {
   const product = first(sp.product);
   if (!isProductId(product)) return null;
+  // A stale or hand-crafted ?product=print URL must not build an order. The server rejects
+  // it too (backend-stub/config/sales-mode.js); this makes the page fail cleanly instead of
+  // collecting an address for something that cannot be sold.
+  if (!isPurchasable(product)) return null;
 
   const renderRaw = first(sp.render);
   return {

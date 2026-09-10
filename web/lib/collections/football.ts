@@ -182,7 +182,7 @@ export const footballCollection: CollectionData = {
   trust: [
     { icon: '✓', title: 'Free preview first', description: 'See and approve your design before you pay — no payment required to preview.' },
     { icon: '🎨', title: 'Your colors & photos', description: 'Every design is personalized with your team\'s colors, athletes, and messaging.' },
-    { icon: '🖨️', title: 'Printed & digital', description: 'Choose a ready-to-hang printed banner, a digital file, or both.' },
+    { icon: '🖨️', title: 'Instant digital download', description: 'A high-resolution digital file, delivered the moment your design is ready.' },
     { icon: '⚡', title: 'Made in minutes', description: 'A fast online flow gets you from photos to a finished design quickly.' },
   ],
 
@@ -196,8 +196,8 @@ export const footballCollection: CollectionData = {
       a: 'Yes. Every product is personalized with your team\'s colors, your athletes\' photos, and your own names, numbers, and messaging.',
     },
     {
-      q: 'Can I order printed banners, digital files, or both?',
-      a: 'Both. Most products are available as a printed keepsake, a digital file for social and screens, or both — you choose at checkout.',
+      q: 'What do I receive when I order?',
+      a: 'A high-resolution digital file, delivered securely after checkout — perfect for social, screens, or printing locally. Printed products are not available for purchase at this time.',
     },
     {
       q: 'Do you use team logos or player likenesses?',

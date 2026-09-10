@@ -1,7 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { PRICING, PRODUCT_ORDER, VIDEO_UPSELL_PUBLIC, type ProductId } from '@/lib/pricing';
+import {
+  DIGITAL_ONLY_NOTE,
+  PRICING,
+  PURCHASABLE_PRODUCTS,
+  VIDEO_UPSELL_PUBLIC,
+  type ProductId,
+} from '@/lib/pricing';
 import { CheckoutButton } from './checkout-button';
 import { cn } from '@/lib/utils';
 
@@ -33,7 +39,7 @@ export function PricingCards({ projectId, templateId }: { projectId?: string; te
   return (
     <div>
       <div className={cn('grid gap-6', VIDEO_UPSELL_PUBLIC ? 'lg:grid-cols-3' : 'lg:grid-cols-2')}>
-        {PRODUCT_ORDER.filter((id) => id !== 'video').map((id) => {
+        {PURCHASABLE_PRODUCTS.filter((id) => id !== 'video').map((id) => {
           const p = PRICING[id];
           return (
             <article

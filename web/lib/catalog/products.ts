@@ -1,4 +1,4 @@
-import { formatUSD, PRICING } from '@/lib/pricing';
+import { formatUSD, isPurchasable, PRICING } from '@/lib/pricing';
 import { poster, type PosterAspect } from './poster';
 import type {
   Collection,
@@ -58,6 +58,9 @@ const DEFAULT_ASPECT: Record<ProductType, PosterAspect> = {
 };
 
 export function deliveryLabel(d: DeliveryType): string {
+  // While physical fulfilment is off, every product delivers exactly one way. The catalog
+  // keeps its real deliveryType so nothing is lost when print returns.
+  if (!isPurchasable('print')) return 'Instant digital download';
   return d === 'both' ? 'Printed & digital' : d === 'printed' ? 'Printed & shipped' : 'Instant digital download';
 }
 
@@ -70,6 +73,9 @@ export function deliveryLabel(d: DeliveryType): string {
 export function priceLabelFor(d: DeliveryType): string {
   const print = formatUSD(PRICING.print.amountCents); // $79.99
   const digital = formatUSD(PRICING.digital.amountCents); // $9.99
+  // Digital-only mode: a printed price must never appear as something a customer can pay,
+  // so every product shows the one price checkout will actually charge.
+  if (!isPurchasable('print')) return digital;
   if (d === 'both') return `Print from ${print} · Digital ${digital}`;
   if (d === 'digital') return digital;
   return print; // printed-only
@@ -136,7 +142,10 @@ interface Seed {
 }
 
 function specsFor(d: DeliveryType, mode: 'personalized' | 'ready-made'): ProductSpec[] {
-  const base = d === 'digital' ? SPECS_DIGITAL : d === 'printed' ? SPECS_PRINT : SPECS_BOTH;
+  // Digital-only mode: the printed spec sheets describe a product that cannot be ordered,
+  // so every product shows the digital sheet until physical fulfilment returns.
+  const effective = isPurchasable('print') ? d : 'digital';
+  const base = effective === 'digital' ? SPECS_DIGITAL : effective === 'printed' ? SPECS_PRINT : SPECS_BOTH;
   // "Personalization: your photos, colors & text" is false for a finished artwork.
   return mode === 'ready-made' ? base.filter((s) => s.label !== 'Personalization') : base;
 }

@@ -82,10 +82,31 @@ export const PRODUCT_ORDER: ProductId[] = ['digital', 'print', 'video'];
  */
 export const VIDEO_UPSELL_PUBLIC = false;
 
+/**
+ * DIGITAL-ONLY SALES MODE.
+ *
+ * Printed/physical fulfilment is suspended pending tax and operational review. No public
+ * surface may offer, price or start a printed order while this is false.
+ *
+ * This is the storefront MIRROR of backend-stub/config/sales-mode.js, which is the
+ * authoritative gate — the checkout route re-checks every product id server-side, so hiding
+ * print here is a UX decision, not the security boundary. Both must be flipped to sell
+ * print again.
+ *
+ * Nothing is deleted: the print SKU, its price, the shipping form and the fulfilment path
+ * all stay intact and tested, so reactivation is a flag change.
+ */
+export const PHYSICAL_FULFILLMENT_PUBLIC = false;
+
 /** Product ids a customer may actually purchase right now. */
 export const PURCHASABLE_PRODUCTS: ProductId[] = PRODUCT_ORDER.filter(
-  (id) => id !== 'video' || VIDEO_UPSELL_PUBLIC,
+  (id) =>
+    (id !== 'video' || VIDEO_UPSELL_PUBLIC) &&
+    (id !== 'print' || PHYSICAL_FULFILLMENT_PUBLIC),
 );
+
+/** Customer-facing line for the current offer. One place, so every surface agrees. */
+export const DIGITAL_ONLY_NOTE = 'No physical product will be shipped.';
 
 /** True when `id` may be bought today. Guards the checkout path, not just the UI. */
 export function isPurchasable(id: ProductId): boolean {

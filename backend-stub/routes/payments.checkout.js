@@ -30,6 +30,7 @@ const { normalizeAttribution } = require('../services/attribution');
 const { logger } = require('../services/logger');
 const { recordEvent } = require('../db/analytics');
 const { readyMadeByTemplateId } = require('../config/ready-made-products');
+const { isSellableProductId, unavailableMessage } = require('../config/sales-mode');
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2024-12-18.acacia' });
 
@@ -76,6 +77,9 @@ async function checkoutHandler(req, res) {
       items: body.items.map((i) => i.productId),
     });
 
+    // Every line item has already passed the sales-mode gate, so nothing requiring shipping
+    // can reach here while physical fulfilment is off — this stays derived from the SKU
+    // rather than hard-coded, so re-enabling print restores address collection by itself.
     const requiresShipping = items.some((i) =>
       isProductId(i.price_data.product_data.metadata.productId) &&
       priceFor(i.price_data.product_data.metadata.productId).requiresShipping,
@@ -162,6 +166,14 @@ function validate(body) {
     for (const i of body.items) {
       if (!i || !isProductId(i.productId)) {
         errs.push(`items[].productId must be one of ${ALLOWED_PRODUCT_IDS.join('|')}`);
+        break;
+      }
+      // A product id can be VALID and still not be for sale. The storefront hides print and
+      // video, but hiding is not enforcement — a hand-crafted request, a stale URL or a
+      // saved cart would otherwise create an order we cannot fulfil. This is where that
+      // stops, on the only path that can charge a card.
+      if (!isSellableProductId(i.productId)) {
+        errs.push(unavailableMessage(i.productId));
         break;
       }
     }

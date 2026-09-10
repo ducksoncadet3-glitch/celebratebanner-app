@@ -139,7 +139,13 @@ test('printed ready-made art is gated until separately certified', () => {
   assert.ok(purchasableProductIds(p).includes('digital'));
 });
 
-test('flipping the print gate would enable print without touching digital', () => {
-  const enabled = { ...READY_MADE[SLUG], printFulfillmentCertified: true };
-  assert.deepEqual(purchasableProductIds(enabled), ['digital', 'print']);
+test('the per-product print gate is necessary but no longer sufficient', () => {
+  // Two independent gates now guard printed art: this product's own fulfilment
+  // certification, and the store-wide DIGITAL-ONLY sales mode (config/sales-mode.js).
+  // Certifying the product alone must NOT put print on sale while the store is not
+  // selling physical goods at all — see test/digital-only-mode.test.js.
+  const certified = { ...READY_MADE[SLUG], printFulfillmentCertified: true };
+  assert.deepEqual(purchasableProductIds(certified), ['digital']);
+  // Digital is unaffected by either gate.
+  assert.ok(purchasableProductIds(certified).includes('digital'));
 });

@@ -1,4 +1,4 @@
-import { PRICING } from '@/lib/pricing';
+import { isPurchasable, PRICING } from '@/lib/pricing';
 import type { Product } from './types';
 
 /**
@@ -11,6 +11,16 @@ import type { Product } from './types';
 export function productOffer(product: Product): Record<string, string> {
   const digital = (PRICING.digital.amountCents / 100).toFixed(2);
   const print = (PRICING.print.amountCents / 100).toFixed(2);
+  // Digital-only mode: a search result promising $79.99 would send a customer to a page
+  // that cannot sell it. Structured data must match what checkout charges.
+  if (!isPurchasable('print')) {
+    return {
+      '@type': 'Offer',
+      price: digital,
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+    };
+  }
   if (product.deliveryType === 'both') {
     return {
       '@type': 'AggregateOffer',

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { getBundleProducts, bundleImage, bundleProofHref, type Bundle } from '@/lib/catalog/bundles';
+import { isPurchasable } from '@/lib/pricing';
 
 /**
  * Featured bundle card: what's included (linked real products), starting price (sum of the
@@ -33,8 +34,8 @@ export function BundleCard({ bundle }: { bundle: Bundle }) {
 
         <div className="mt-6 border-t border-obsidian/8 pt-4">
           <p className="text-sm text-obsidian/70">
-            Each product is personalized and priced individually at checkout — printed from
-            $79.99, digital from $9.99.
+            Each product is personalized and priced individually at checkout —{' '}
+            {isPurchasable('print') ? 'printed from $79.99, digital from $9.99.' : 'digital download $9.99.'}
           </p>
         </div>
 

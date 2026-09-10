@@ -37,14 +37,16 @@ const validShipping: ShippingAddress = {
 describe('parseOrderParams', () => {
   it('parses a full valid query', () => {
     const out = parseOrderParams({
-      product: 'print',
+      // digital, not print: print is not purchasable in digital-only sales mode, and
+      // parseOrderParams now refuses to build an order for a product that is not for sale.
+      product: 'digital',
       project: 'proj_x',
       template: 'champion',
       render: 'premium',
       video: '1',
     });
     expect(out).toEqual({
-      productId: 'print',
+      productId: 'digital',
       projectId: 'proj_x',
       templateId: 'champion',
       renderType: 'premium',
@@ -76,7 +78,10 @@ describe('parseOrderParams', () => {
   });
 
   it('takes the first value when a param arrives as an array', () => {
-    expect(parseOrderParams({ product: ['print', 'digital'] })?.productId).toBe('print');
+    expect(parseOrderParams({ product: ['digital', 'video'] })?.productId).toBe('digital');
+    // …and the first value still decides, even when a later one WOULD be purchasable:
+    // an unsellable first product is a rejected order, not a silent downgrade.
+    expect(parseOrderParams({ product: ['print', 'digital'] })).toBeNull();
   });
 });
 

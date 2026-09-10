@@ -7,6 +7,7 @@ import { useProofHandoff } from '@/lib/proof/handoff';
 import { buildRenderInput, serializeRenderInput, type RenderInputV1 } from '@/lib/render-input.schema';
 import { themeById, THEME_DISPLAY } from '@/lib/themes';
 import { api, ApiError } from '@/lib/api';
+import { DIGITAL_ONLY_NOTE, isPurchasable } from '@/lib/pricing';
 import { Button } from './ui/button';
 import { Spinner } from './ui/spinner';
 import { CheckoutButton } from './checkout-button';
@@ -323,20 +324,24 @@ export function CreateFlow() {
             >
               Get digital — $9.99
             </CheckoutButton>
-            <CheckoutButton
-              productId="print"
-              projectId={state.projectId}
-              templateId={state.themeId}
-              renderType="premium"
-              variant="primary"
-              flow="review"
-            >
-              Order printed — $79.99
-            </CheckoutButton>
+            {isPurchasable('print') ? (
+              <CheckoutButton
+                productId="print"
+                projectId={state.projectId}
+                templateId={state.themeId}
+                renderType="premium"
+                variant="primary"
+                flow="review"
+              >
+                Order printed — $79.99
+              </CheckoutButton>
+            ) : null}
           </div>
 
           <p className="mt-4 text-[11px] text-obsidian/55">
-            Review your order &amp; shipping next — you only pay after that.{' '}
+            {isPurchasable('print')
+              ? 'Review your order & shipping next — you only pay after that. '
+              : `High-resolution digital file. ${DIGITAL_ONLY_NOTE} You only pay after review. `}
             <Link href="/pricing" className="underline-offset-2 hover:underline">
               See what&apos;s included
             </Link>
