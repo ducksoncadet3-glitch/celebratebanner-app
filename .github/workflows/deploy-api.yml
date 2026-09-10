@@ -54,6 +54,18 @@ jobs:
         working-directory: backend-stub
         run: node --test
 
+      # `canvas` is a native module. The Docker image installs its build dependencies
+      # (backend-stub/Dockerfile), but this gate installs deps on the RUNNER, which stopped
+      # shipping the cairo/pixman headers — the same workflow that passed on 2026-09-02
+      # failed on 2026-09-10 with "Package pixman-1 was not found", no code change involved.
+      # Mirror the Dockerfile's builder stage so the gate depends on nothing the image drops.
+      - name: install native build dependencies for canvas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential python3 pkg-config \
+            libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev
+
       # A missing import is invisible to the dependency-free suite above: the analytics
       # release passed every test and then crashed every machine on boot. Install production
       # dependencies and actually load server.js before releasing.
