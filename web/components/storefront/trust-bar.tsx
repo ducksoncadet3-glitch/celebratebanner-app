@@ -1,5 +1,5 @@
 import { Container } from '@/components/ui/container';
-import { formatUSD } from '@/lib/pricing';
+import { formatUSD, isPurchasable, PRICING } from '@/lib/pricing';
 import { getAllProducts } from '@/lib/catalog/products';
 
 /**
@@ -14,7 +14,7 @@ const POINTS = [
   'Free design preview',
   'No payment to preview',
   'Secure Stripe checkout',
-  'Printed & digital options',
+  isPurchasable('print') ? 'Printed & digital options' : 'Instant digital delivery',
 ];
 
 export function TrustBar() {
@@ -42,9 +42,11 @@ export function TrustBar() {
               {p}
             </li>
           ))}
-          {lowest > 0 && lowestBanner > 0 && (
+          {lowest > 0 && (
             <li className="font-medium text-obsidian">
-              Digital {formatUSD(lowest)} · Printed from {formatUSD(lowestBanner)}
+              {isPurchasable('print') && lowestBanner > 0
+                ? `Digital ${formatUSD(lowest)} · Printed from ${formatUSD(lowestBanner)}`
+                : `Instant digital download · ${formatUSD(PRICING.digital.amountCents)}`}
             </li>
           )}
         </ul>

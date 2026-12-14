@@ -18,6 +18,7 @@ import {
 import { thumbnailOverrides } from '@/lib/catalog/resolve-thumbnails';
 import { poster } from '@/lib/catalog/poster';
 import { buildMetadata, SITE } from '@/lib/seo';
+import { isPurchasable } from '@/lib/pricing';
 
 export const metadata = buildMetadata({
   title: 'Shop Custom Banners, Posters & Social Graphics',
@@ -28,7 +29,9 @@ export const metadata = buildMetadata({
 
 const SHOP_FAQ = [
   { q: 'Do I have to pay to see my design?', a: 'No. Choose a product, personalize it, and preview your design for free. You only pay if you decide to order or download.' },
-  { q: 'Can I get printed and digital?', a: 'Many products offer printed, digital, or both. The available options are shown for each product during customization.' },
+  isPurchasable('print')
+    ? { q: 'Can I get printed and digital?', a: 'Many products offer printed, digital, or both. The available options are shown for each product during customization.' }
+    : { q: 'Is my order digital or printed?', a: 'Every order is an instant high-resolution digital download. No physical product is shipped.' },
   { q: 'Can I use my own photos and colors?', a: 'Yes — every product is personalized with your photos, colors, and text.' },
   { q: 'Which product should I choose?', a: 'Pick the one closest to your celebration. You can adjust details while you build your free preview, so it’s easy to change your mind.' },
 ];
