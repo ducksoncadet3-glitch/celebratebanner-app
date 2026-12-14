@@ -65,6 +65,19 @@ export function deliveryLabel(d: DeliveryType): string {
 }
 
 /**
+ * Feature bullets shown on the product page. In digital-only mode, a bullet that
+ * promises a printed keepsake is rewritten to its digital equivalent so the page
+ * never advertises a format that cannot be ordered. Reversible: returns the bullets
+ * unchanged when print is purchasable.
+ */
+export function publicFeatures(features: string[]): string[] {
+  if (isPurchasable('print')) return features;
+  return features.map((f) =>
+    f === 'Printed keepsake or digital file' ? 'High-resolution digital file — instant download' : f,
+  );
+}
+
+/**
  * Delivery-aware price line — always exactly what checkout can charge (see lib/pricing.ts):
  *   • both      → "Print from $79.99 · Digital $9.99" (both options shown)
  *   • printed   → "$79.99" (single flat price, no "From")
