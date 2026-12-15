@@ -18,6 +18,7 @@ import { TrustSection } from '@/components/storefront/trust-section';
 import { JsonLd } from '@/components/storefront/json-ld';
 import {
   deliveryLabel,
+  publicFeatures,
   getAllProducts,
   getCollectionBySlug,
   getProductBySlug,
@@ -217,7 +218,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div>
             <h2 id="features-heading" className="font-display text-3xl font-semibold text-obsidian sm:text-4xl">What’s included</h2>
             <div className="mt-6">
-              <ProductFeatures features={product.features} />
+              <ProductFeatures features={publicFeatures(product.features)} />
             </div>
           </div>
           <WhyChoose product={product} />
