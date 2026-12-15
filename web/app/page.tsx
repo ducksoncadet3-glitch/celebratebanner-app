@@ -14,6 +14,7 @@ import { getAllCollections, getFeaturedProducts } from '@/lib/catalog/products';
 import { getAllBundles } from '@/lib/catalog/bundles';
 import { thumbnailOverrides } from '@/lib/catalog/resolve-thumbnails';
 import { buildMetadata } from '@/lib/seo';
+import { isPurchasable } from '@/lib/pricing';
 
 export const metadata = buildMetadata({
   title: 'Custom Banners, Posters & Graphics for Your Celebration',
@@ -25,7 +26,9 @@ export const metadata = buildMetadata({
 const VALUE_PROPS = [
   { title: 'Free preview first', body: 'See your personalized design before you pay. No payment required to preview.' },
   { title: 'Your photos & colors', body: 'Every design is built from your own photos, team colors, and text.' },
-  { title: 'Printed & digital', body: 'Choose a printed keepsake, a digital file, or both — where the product supports it.' },
+  isPurchasable('print')
+    ? { title: 'Printed & digital', body: 'Choose a printed keepsake, a digital file, or both — where the product supports it.' }
+    : { title: 'Instant digital delivery', body: 'Download your high-resolution file the moment you approve — nothing to ship, nothing to wait for.' },
 ];
 
 const STEPS = [
@@ -37,7 +40,9 @@ const STEPS = [
 const HOME_FAQ = [
   { q: 'Do I pay before I see my design?', a: 'No. Create your free preview — personalize your design and see it on screen first. You only pay if you decide to order or download.' },
   { q: 'Can I use my own photos and colors?', a: 'Yes — every product is personalized with your photos, colors, and text.' },
-  { q: 'Do you offer printed and digital?', a: 'Many products offer printed, digital, or both. The available options are shown during customization.' },
+  isPurchasable('print')
+    ? { q: 'Do you offer printed and digital?', a: 'Many products offer printed, digital, or both. The available options are shown during customization.' }
+    : { q: 'Is my order digital or printed?', a: 'Every order is an instant high-resolution digital download, ready to print anywhere. No physical product is shipped.' },
 ];
 
 export default function HomePage() {

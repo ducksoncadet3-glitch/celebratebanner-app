@@ -1,12 +1,15 @@
 import { Section } from '@/components/ui/section';
 import { TrustGrid } from '@/components/collection/trust-grid';
+import { isPurchasable } from '@/lib/pricing';
 
 /** Factual trust indicators only — no fabricated reviews, ratings, or guarantees. */
 const TRUST_FEATURES = [
   { icon: '✓', title: 'Free Design Preview', description: 'See your personalized design before you pay — no payment required to preview.' },
   { icon: '✓', title: 'Personalized Design', description: 'Every design is built from your own photos, colors, and text.' },
   { icon: '✓', title: 'Secure Checkout', description: 'Payments are processed securely through Stripe when you’re ready.' },
-  { icon: '✓', title: 'Printed & Digital Options', description: 'Choose printed, digital, or both — where the product supports it.' },
+  isPurchasable('print')
+    ? { icon: '✓', title: 'Printed & Digital Options', description: 'Choose printed, digital, or both — where the product supports it.' }
+    : { icon: '✓', title: 'Instant Digital Delivery', description: 'Download your high-resolution file the moment you approve — nothing to ship.' },
   { icon: '✓', title: 'Friendly Customer Support', description: 'Questions before you order? Reach us at info@celebratebanner.com.' },
 ];
 
